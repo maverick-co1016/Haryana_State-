@@ -1,0 +1,26 @@
+slug: example
+name: Example Government Site
+seeds:
+  - "https://example.gov.in/"
+  - "https://example.gov.in/notifications"
+allowed_domains:
+  - example.gov.in
+render_js: false
+doc_link_patterns:
+  - '\.(pdf|docx?|xlsx?|zip)(\?|$)'
+  - download
+  - viewfile
+  - getfile
+deny_patterns:
+  - "print="
+  - "javascript:"
+  - "mailto:"
+  - "/login"
+content_selector: null
+rate_per_sec: 1.0
+max_depth: 6
+seed_depth: 2
+seed_interval: "1d"
+deep_interval: "7d"
+enabled: true
+verify_ssl: true
