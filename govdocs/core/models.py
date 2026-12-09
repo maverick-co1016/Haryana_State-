@@ -104,10 +104,38 @@ class Page(Base):
 
     site: Mapped[Site] = relationship(back_populates="pages")
     document_refs: Mapped[list[DocumentRef]] = relationship(back_populates="page")
+    content: Mapped[PageContent | None] = relationship(back_populates="page", uselist=False)
+
+
+class PageContent(Base):
+    """What was read from a page: title, text, tables, links. One row per page."""
+
+    __tablename__ = "page_contents"
+
+    page_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("pages.id", ondelete="CASCADE"), primary_key=True
+    )
+    title: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    text: Mapped[str | None] = mapped_column(Text)
+    headings: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    tables: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    links: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    emails: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    phones: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    via_browser: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    found_from: Mapped[str | None] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(32), nullable=False, default="crawler")
+    imported_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    page: Mapped[Page] = relationship(back_populates="content")
 
 
 class Document(Base):
     __tablename__ = "documents"
+    __table_args__ = (UniqueConstraint("site_id", "canonical_url", name="uq_documents_site_url"),)
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -149,7 +177,10 @@ class Document(Base):
 
 class DocumentVersion(Base):
     __tablename__ = "document_versions"
-    __table_args__ = (UniqueConstraint("sha256", name="uq_document_versions_sha256"),)
+    __table_args__ = (
+        UniqueConstraint("document_id", "sha256", name="uq_document_versions_doc_sha256"),
+        Index("ix_document_versions_sha256", "sha256"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
