@@ -1,0 +1,19 @@
+# crawl output (large, may contain personal contact data)
+Haryana_Output/
+*_Output/
+storage/
+tmp/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
